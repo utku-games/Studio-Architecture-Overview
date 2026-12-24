@@ -5,6 +5,9 @@ All notable changes to this repository are recorded here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- The licence now names utku-games as the rights holder.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
