@@ -1,0 +1,370 @@
+<!doctype html>
+<!--
+Public map of the utku-games studio: gaming-hq and the rules it holds, the shared repos, the two runtimes, the games,
+the asset pipeline from source to load, the quality gate every release passes, the bus events, and where games ship.
+It is a high-level version of the studio register and names no private host, account or file, and no reference image.
+It is a single self-contained page with no external scripts, so it works from GitHub Pages or a local file.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>utku-games Studio Map</title>
+<style>
+:root {
+  --bg: #f7f6f3; --panel: #ffffff; --ink: #1d1d1b; --muted: #6b6a65; --line: #d9d6cf; --edge: rgba(60,60,55,.18);
+  --edge-hot: rgba(30,30,28,.75); --repo: #2f5d8a; --team: #b5562b; --engine: #7a5c99; --family: #4b4b47;
+  --event: #3f8a5b; --tool: #b08a1e; --persona: #c23b6b; --system: #2a8a8a; --focus: #1d1d1b;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a29b; --line: #34342f; --edge: rgba(220,220,210,.14);
+  --edge-hot: rgba(240,240,230,.8); --repo: #6fa3d6; --team: #e08a5c; --engine: #ae8fd0; --family: #bdbcb4;
+  --event: #6cc08c; --tool: #e2be4f; --persona: #ee6f9c; --system: #5cc4c4; --focus: #ecebe6;
+} }
+:root[data-theme="dark"] {
+  --bg: #161614; --panel: #1f1f1c; --ink: #ecebe6; --muted: #a3a29b; --line: #34342f; --edge: rgba(220,220,210,.14);
+  --edge-hot: rgba(240,240,230,.8); --repo: #6fa3d6; --team: #e08a5c; --engine: #ae8fd0; --family: #bdbcb4;
+  --event: #6cc08c; --tool: #e2be4f; --persona: #ee6f9c; --system: #5cc4c4; --focus: #ecebe6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.app { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+aside { background: var(--panel); border-right: 1px solid var(--line); padding: 16px; overflow-y: auto; }
+h1 { font-size: 17px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+input[type=search] { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; }
+.kinds label { display: flex; align-items: center; gap: 8px; padding: 3px 0; cursor: pointer; }
+.dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.count { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+#detail { border-top: 1px solid var(--line); padding-top: 4px; }
+#detail .name { font-weight: 600; font-size: 15px; margin: 6px 0 2px; }
+#detail .kind { color: var(--muted); font-size: 12px; }
+#detail p { margin: 8px 0; }
+#detail ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
+#detail li { padding: 2px 0; font-size: 13px; }
+#detail li button { all: unset; cursor: pointer; border-bottom: 1px dotted var(--muted); }
+#detail .rel { color: var(--muted); font-size: 12px; }
+.hint { color: var(--muted); font-size: 12.5px; }
+main { position: relative; overflow: hidden; }
+svg { width: 100%; height: 100%; display: block; cursor: grab; }
+svg.dragging { cursor: grabbing; }
+.edge { stroke: var(--edge); stroke-width: 1; }
+.edge.hot { stroke: var(--edge-hot); stroke-width: 1.6; }
+.node circle { stroke: var(--panel); stroke-width: 1.5; cursor: pointer; }
+.node text { font-size: 10.5px; fill: var(--ink); pointer-events: none; paint-order: stroke;
+  stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.node.dim, .edge.dim { opacity: .12; }
+.node.minor text { display: none; }
+svg.zoomed .node.minor text, .node.minor.lit text { display: block; }
+.node.sel circle { stroke: var(--focus); stroke-width: 3; }
+.toolbar { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; }
+.toolbar button { font: inherit; font-size: 12.5px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); cursor: pointer; }
+@media (max-width: 760px) {
+  .app { grid-template-columns: 1fr; grid-template-rows: auto 70vh; height: auto; }
+  aside { border-right: none; border-bottom: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <h1>utku-games studio</h1>
+  <p class="sub">How the studio fits together: gaming-hq and the standards, register, pipeline rules and bus it holds,
+    the shared repos (the asset pipeline, the asset store, the browser engine and the Godot addon), the two runtimes and
+    the nine games on them, the path an asset takes from source to a game, the quality gate every release passes, and
+    where each game ships. Game repositories are private. Updated 24 December 2026.</p>
+  <input type="search" id="q" placeholder="Search, e.g. fog or pin" aria-label="Search nodes">
+  <h2>Show</h2>
+  <div class="kinds" id="kinds"></div>
+  <h2>Selected</h2>
+  <div id="detail"><p class="hint">Click a node to see what it is and everything it connects to. Hover to highlight
+    its neighbours, drag nodes, scroll to zoom, drag the background to pan.</p></div>
+</aside>
+<main>
+  <div class="toolbar"><button id="fit">Fit</button><button id="theme">Theme</button></div>
+  <svg id="g" role="img" aria-label="utku-games studio map"><g id="vp"><g id="edges"></g><g id="nodes"></g></g></svg>
+</main>
+</div>
+<script>
+const KINDS = {
+  hq: ["Studio HQ (gaming-hq)", "--repo", 10], shared: ["Shared repo", "--engine", 10],
+  runtime: ["Runtime", "--system", 11], game: ["Game", "--team", 10],
+  stage: ["Pipeline stage", "--tool", 7], event: ["Bus event", "--event", 6],
+  gate: ["Quality gate", "--persona", 8], outside: ["Source or outlet", "--family", 7],
+};
+const N = [];
+const E = [];
+function node(id, kind, info, label) { N.push({ id, kind, info, label: label || id }); }
+function edge(a, b, rel) { E.push({ a, b, rel }); }
+
+const HQ = {
+  "gaming-hq": "The studio HQ. It holds no game code: only the rules every game follows, the register of games and shared repos, the asset pipeline and the bus.",
+  Standards: "The visual quality bar: references set the bar, every look change goes through the screenshot loop, and every visual PR and release passes the quality gate.",
+  Register: "Every game and shared repo: its runtime, the engine and asset versions it pins, and the state of its art direction. Kept true in the same PR as the change it records.",
+  "Pipeline rules": "Which repo owns each step of an asset's path into a game, and which licences are accepted: CC0 and own work only, no paid packs, no AI 3D generators.",
+  Bus: "An append-only log of engine releases, asset publishes, pins, game releases and decisions, one JSON line each, so any repo can see what changed without reading the others.",
+  Benchmark: "The first experiment: a small stylized scene built to the standard in Godot and reused in the browser engine. Its screenshots are the comparison point and its assets seeded the store.",
+  "Harness and git flow": "Hooks that check every change: file and function size, docstrings, types, no AI attribution, the noreply identity, and git flow (feature branches into develop by PR, tagged releases into main).",
+};
+for (const [id, info] of Object.entries(HQ)) node(id, "hq", info);
+for (const p of ["Standards", "Register", "Pipeline rules", "Bus", "Benchmark"]) edge("gaming-hq", p, "holds");
+edge("gaming-hq", "Harness and git flow", "applies");
+
+const SHARED = {
+  "utku-models": "The asset pipeline: Blender scripts, character makers and importers for CC0 libraries, cleanup, LODs, budget checks and test renders, then one command to publish to the store.",
+  "utku-assets": "The shared asset store: GLB models, materials, skies, textures and animations, each with a manifest entry (source, author, licence, triangles, tags) and a tagged version.",
+  "utku-engine": "The browser runtime on three.js: rendering, physics, input, audio, the shared stylized look, height fog, quality tiers and headless review capture. Loads assets by manifest.",
+  "utku-godot": "A Godot 4 addon: stylized look, lighting presets, quality tiers, review capture and the asset store loader. Games copy a tagged addon in.",
+  "visual-benchmark": "The benchmark scene (Hearthvale): Godot 4 first, the same GLB files reused in the browser engine. Every game is compared against it.",
+  "Local visual tools": "Concept art, textures and colour studies generated on the studio Mac, feeding the pipeline. Never character designs for a game.",
+  "studio-kit": "Private files the game repos share.",
+  "the-closing": "The original world and story behind The Closing game.",
+  "the-closing-trailer": "A vertical animated trailer for The Closing, assembled from clips with ffmpeg.",
+};
+for (const [id, info] of Object.entries(SHARED)) node(id, "shared", info);
+
+const RUNTIMES = {
+  "Browser (three.js)": "Games that run in a desktop or phone browser, built on utku-engine and shipped as static sites.",
+  "Godot 4": "Games built in Godot 4.7 Forward+, on the utku-godot addon, shipped as desktop builds.",
+};
+for (const [id, info] of Object.entries(RUNTIMES)) node(id, "runtime", info);
+edge("utku-engine", "Browser (three.js)", "powers"); edge("utku-godot", "Godot 4", "extends");
+
+const GAMES = {
+  "Utku Impact": ["A 3D anime action RPG in the browser: an open valley, a mountain pass, a town and meadows.", "Browser (three.js)", ["Vercel"]],
+  UtkuKart: ["An original arcade kart racer for the browser.", "Browser (three.js)", ["Vercel"]],
+  "Ballot Brawl": ["A slapstick 3D bobblehead team brawler for phone and desktop browsers, in an arcade look.", "Browser (three.js)", ["Vercel"]],
+  Brickbound: ["An original brick-built action-adventure for the browser.", "Browser (three.js)", ["Vercel"]],
+  FM26: ["Touchline, a football management game: a newspaper-style web UI and a Godot 3D match view exported to the web.", "Godot 4", ["GitHub releases"]],
+  Vaelorn: ["A hybrid real-time strategy game, strategic map plus battles, in an invented, history-inspired world.", "Godot 4", ["Desktop builds", "GitHub releases"]],
+  Ocak: ["A co-op roguelite town builder from Anatolian and Turkic folklore, for up to four players.", "Godot 4", ["Desktop builds", "GitHub releases"]],
+  "The Closing": ["A story-driven 3D RPG of daily life, bonds and turn-based conflict, full screen with a bold UI.", "Godot 4", ["Desktop builds", "GitHub releases"]],
+  "Utku's Revenge": ["An original real-time strategy game of rival nations, base building and superweapons.", "Godot 4", ["Desktop builds", "GitHub releases"]],
+};
+const OUTSIDE = {
+  "CC0 libraries": "Poly Haven, ambientCG, Kenney, Quaternius, KayKit and checked Sketchfab CC0: the only outside sources, each checked for its licence.",
+  "Blender scripts": "Models built by script in Blender inside utku-models, when no CC0 kit has what a game needs.",
+  "Character makers": "VRoid and MakeHuman characters, cleaned up by the pipeline. Character designs are the owner's own work.",
+  "Reference images": "Three to five owner-picked screenshots per game that set its bar. They stay on the owner's machine, never in git and never copied.",
+  Vercel: "Browser games deploy to Vercel from main, once per release, never as previews.",
+  "GitHub releases": "Every release is a tag on main with a GitHub release written from its changelog section.",
+  "Desktop builds": "Godot games attach macOS, Windows and Linux builds to their GitHub release.",
+};
+for (const [id, info] of Object.entries(OUTSIDE)) node(id, "outside", info);
+for (const [id, [info, runtime, outlets]] of Object.entries(GAMES)) {
+  node(id, "game", info); edge(id, runtime, "runs on"); edge(id, "utku-assets", "pins");
+  edge(id, "Standards", "follows"); edge("Register", id, "tracks"); for (const o of outlets) edge(id, o, "ships to");
+}
+edge("FM26", "Browser (three.js)", "serves its UI in");
+edge("the-closing", "The Closing", "is the world of"); edge("the-closing-trailer", "The Closing", "promotes");
+edge("Register", "utku-engine", "tracks"); edge("Register", "utku-godot", "tracks"); edge("Register", "utku-assets", "tracks"); edge("Register", "studio-kit", "tracks");
+edge("visual-benchmark", "utku-godot", "uses"); edge("visual-benchmark", "utku-engine", "uses");
+edge("Benchmark", "visual-benchmark", "is built in"); edge("visual-benchmark", "utku-assets", "seeded");
+edge("Pipeline rules", "utku-models", "assigns the pipeline to"); edge("Pipeline rules", "utku-assets", "makes the centre");
+edge("Local visual tools", "utku-models", "feeds");
+
+const STAGES = ["Source", "Clean up", "Check budgets", "Test render", "Publish", "Pin", "Load"];
+const STAGE_INFO = {
+  Source: "A model comes from Blender, a character maker or a CC0 library.",
+  "Clean up": "Metres, origin and up axis fixed, LODs built, textures compressed (KTX2 for the web).",
+  "Check budgets": "Triangles, texture sizes and materials checked against the game's budgets.",
+  "Test render": "Rendered headless in three.js and in Godot, with a screenshot.",
+  Publish: "A new store version with its manifest entry, and an asset.published event.",
+  Pin: "A game names the store version it uses, and a game.pinned event goes on the bus.",
+  Load: "The runtime fetches the pinned ids and reads them by manifest; release builds refuse placeholders.",
+};
+for (const s of STAGES) node(s, "stage", STAGE_INFO[s]);
+for (let i = 1; i < STAGES.length; i++) edge(STAGES[i - 1], STAGES[i], "feeds");
+for (const s of ["CC0 libraries", "Blender scripts", "Character makers"]) edge(s, "Source", "supplies");
+for (const s of ["Clean up", "Check budgets", "Test render"]) edge("utku-models", s, "runs");
+edge("Publish", "utku-assets", "writes to"); edge("Load", "utku-engine", "is done by"); edge("Load", "utku-godot", "is done by");
+
+const GATES = {
+  "Review capture": "Fixed review cameras captured headless, with frame time, draw calls and triangles for each shot.",
+  "Blind review": "Three fresh reviewers score unlabelled before and after sets against the references; the median is the score and a scene lost by majority is fixed or reverted.",
+  Rubric: "Composition, assets, materials, lighting, atmosphere, characters and performance, 1 to 5, where 4 is the same tier as the references.",
+  "Frame-rate gate": "Release fps measured on a quiet machine, one capture at a time; a game below its floor does not ship.",
+  Budgets: "Per-game limits on triangles, download size and draw calls, checked at every release.",
+};
+for (const [id, info] of Object.entries(GATES)) node(id, "gate", info);
+edge("Standards", "Blind review", "requires"); edge("Standards", "Frame-rate gate", "requires"); edge("Standards", "Budgets", "requires");
+edge("Blind review", "Rubric", "scores with"); edge("Blind review", "Reference images", "compares against");
+edge("Blind review", "Review capture", "reads"); edge("utku-engine", "Review capture", "provides"); edge("utku-godot", "Review capture", "provides");
+edge("Frame-rate gate", "Review capture", "reads"); edge("Check budgets", "Budgets", "applies");
+edge("Harness and git flow", "GitHub releases", "tags"); edge("Frame-rate gate", "GitHub releases", "clears");
+
+const EVENTS = {
+  "engine.released": "utku-engine or utku-godot tags a release.",
+  "asset.published": "The store publishes a new version.",
+  "game.pinned": "A game pins a new engine or asset version.",
+  "game.released": "A game tags a release.",
+  "standard.changed": "STANDARDS.md or PIPELINE.md changes in a way repos must follow.",
+  note: "A decision or fact worth keeping.",
+};
+for (const [id, info] of Object.entries(EVENTS)) { node(id, "event", info); edge("Bus", id, "logs"); }
+edge("utku-engine", "engine.released", "emits"); edge("utku-godot", "engine.released", "emits");
+edge("Publish", "asset.published", "emits"); edge("Pin", "game.pinned", "emits");
+edge("GitHub releases", "game.released", "emits"); edge("Standards", "standard.changed", "emits"); edge("Pipeline rules", "standard.changed", "emits");
+</script>
+<script>
+const byId = new Map(N.map(n => [n.id, n]));
+for (const e of E) { if (!byId.has(e.a) || !byId.has(e.b)) console.warn("missing node for edge", e); }
+const adj = new Map(N.map(n => [n.id, []]));
+for (const e of E) { adj.get(e.a).push([e.b, e.rel, "out"]); adj.get(e.b).push([e.a, e.rel, "in"]); }
+const PASSIVE = {
+  holds: "held by", applies: "applied by", powers: "powered by", extends: "extended by", "runs on": "runs",
+  pins: "pinned by", follows: "followed by", tracks: "tracked by", "ships to": "ships", "serves its UI in": "serves the UI of",
+  "is the world of": "is set in", promotes: "promoted by", uses: "used by", "is built in": "builds", seeded: "seeded by",
+  "assigns the pipeline to": "runs the pipeline for", "makes the centre": "is made the centre by", feeds: "fed by",
+  supplies: "supplied by", runs: "run by", "writes to": "written to by", "is done by": "does", requires: "required by",
+  "scores with": "scores", "compares against": "compared against by", reads: "read by", provides: "provided by",
+  tags: "tagged by", clears: "cleared by", logs: "logged by", emits: "emitted by",
+};
+const shown = new Set(Object.keys(KINDS));
+const SVG_NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("g"), vp = document.getElementById("vp");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+let view = { x: 0, y: 0, k: 1 }, selected = null, query = "";
+
+N.forEach((n, i) => {
+  const a = i * 2.399963, r = 30 * Math.sqrt(i + 1);
+  n.x = Math.cos(a) * r; n.y = Math.sin(a) * r; n.vx = 0; n.vy = 0; n.deg = adj.get(n.id).length;
+});
+const edgeEls = E.map(e => {
+  const l = document.createElementNS(SVG_NS, "line"); l.setAttribute("class", "edge");
+  document.getElementById("edges").appendChild(l); return l;
+});
+const nodeEls = N.map(n => {
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "node");
+  const c = document.createElementNS(SVG_NS, "circle"); c.setAttribute("r", KINDS[n.kind][2] + Math.min(n.deg, 12) * .35);
+  const t = document.createElementNS(SVG_NS, "text"); t.textContent = n.label; t.setAttribute("dy", "-" + (KINDS[n.kind][2] + 5));
+  t.setAttribute("text-anchor", "middle"); g.append(c, t); document.getElementById("nodes").appendChild(g);
+  g.addEventListener("mouseenter", () => highlight(n.id)); g.addEventListener("mouseleave", () => highlight(selected));
+  g.addEventListener("pointerdown", ev => startDrag(ev, n)); g.addEventListener("click", ev => { ev.stopPropagation(); select(n.id); });
+  return g;
+});
+
+function paintColors() { N.forEach((n, i) => nodeEls[i].firstChild.setAttribute("fill", css(KINDS[n.kind][1]))); }
+function visible(n) { return shown.has(n.kind); }
+
+function tick(alpha) {
+  const vis = N.filter(visible);
+  for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+    const a = vis[i], b = vis[j]; let dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy || 1;
+    if (d2 > 360000) continue;
+    const f = 5200 / d2 * alpha, d = Math.sqrt(d2); dx /= d; dy /= d;
+    a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f;
+  }
+  for (const e of E) {
+    const a = byId.get(e.a), b = byId.get(e.b); if (!visible(a) || !visible(b)) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, f = (d - 125) * .02 * alpha;
+    a.vx += dx / d * f; a.vy += dy / d * f; b.vx -= dx / d * f; b.vy -= dy / d * f;
+  }
+  for (const n of vis) {
+    if (n.fixed) { n.vx = n.vy = 0; continue; }
+    n.vx -= n.x * .0025 * alpha; n.vy -= n.y * .0025 * alpha;
+    n.vx *= .6; n.vy *= .6; n.x += n.vx; n.y += n.vy;
+  }
+}
+function draw() {
+  vp.setAttribute("transform", `translate(${view.x},${view.y}) scale(${view.k})`);
+  svg.classList.toggle("zoomed", view.k > 1.3);
+  E.forEach((e, i) => {
+    const a = byId.get(e.a), b = byId.get(e.b), l = edgeEls[i];
+    l.style.display = visible(a) && visible(b) ? "" : "none";
+    l.setAttribute("x1", a.x); l.setAttribute("y1", a.y); l.setAttribute("x2", b.x); l.setAttribute("y2", b.y);
+  });
+  N.forEach((n, i) => {
+    nodeEls[i].style.display = visible(n) ? "" : "none";
+    nodeEls[i].setAttribute("transform", `translate(${n.x},${n.y})`);
+  });
+}
+let alpha = 1;
+function run() { if (alpha > .02) { tick(alpha); alpha *= .985; draw(); } requestAnimationFrame(run); }
+function reheat(v) { alpha = Math.max(alpha, v); }
+
+function highlight(id) {
+  const near = new Set(id ? [id, ...adj.get(id).map(x => x[0])] : []);
+  const q = query.toLowerCase(), match = n => q && (n.id.toLowerCase().includes(q) || n.info.toLowerCase().includes(q));
+  const active = id || q;
+  N.forEach((n, i) => {
+    const on = !active || near.has(n.id) || match(n);
+    nodeEls[i].classList.toggle("dim", !on); nodeEls[i].classList.toggle("sel", n.id === selected);
+    nodeEls[i].classList.toggle("lit", !!active && on);
+  });
+  E.forEach((e, i) => {
+    const hot = id && (e.a === id || e.b === id);
+    edgeEls[i].classList.toggle("hot", !!hot); edgeEls[i].classList.toggle("dim", !!active && !hot);
+  });
+}
+function select(id) {
+  selected = id; highlight(id);
+  const box = document.getElementById("detail");
+  if (!id) { box.innerHTML = '<p class="hint">Click a node to see what it is and everything it connects to.</p>'; return; }
+  const n = byId.get(id), rows = adj.get(id).slice().sort((x, y) => x[1].localeCompare(y[1]) || x[0].localeCompare(y[0]));
+  box.innerHTML = "";
+  const name = document.createElement("div"); name.className = "name"; name.textContent = n.label;
+  const kind = document.createElement("div"); kind.className = "kind"; kind.textContent = KINDS[n.kind][0];
+  const p = document.createElement("p"); p.textContent = n.info;
+  const ul = document.createElement("ul");
+  for (const [other, rel, dir] of rows) {
+    const li = document.createElement("li"), r = document.createElement("span"), b = document.createElement("button");
+    r.className = "rel"; r.textContent = (dir === "out" ? rel : PASSIVE[rel] || rel) + " ";
+    b.textContent = other; b.addEventListener("click", () => select(other)); li.append(r, b); ul.appendChild(li);
+  }
+  const h = document.createElement("div"); h.className = "kind"; h.textContent = rows.length + " connections";
+  box.append(name, kind, p, h, ul);
+}
+
+function toSvg(ev) { const r = svg.getBoundingClientRect(); return { x: (ev.clientX - r.left - view.x) / view.k, y: (ev.clientY - r.top - view.y) / view.k }; }
+let drag = null;
+function startDrag(ev, n) { ev.stopPropagation(); drag = { n }; n.fixed = true; svg.setPointerCapture(ev.pointerId); }
+svg.addEventListener("pointerdown", ev => { drag = { pan: true, sx: ev.clientX - view.x, sy: ev.clientY - view.y }; svg.classList.add("dragging"); });
+svg.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  if (drag.pan) { view.x = ev.clientX - drag.sx; view.y = ev.clientY - drag.sy; draw(); return; }
+  const p = toSvg(ev); drag.n.x = p.x; drag.n.y = p.y; reheat(.3); draw();
+});
+svg.addEventListener("pointerup", () => { if (drag && drag.n) drag.n.fixed = false; drag = null; svg.classList.remove("dragging"); });
+svg.addEventListener("click", () => select(null));
+svg.addEventListener("wheel", ev => {
+  ev.preventDefault(); const r = svg.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const k = Math.min(4, Math.max(.2, view.k * Math.exp(-ev.deltaY * .0015)));
+  view.x = mx - (mx - view.x) * k / view.k; view.y = my - (my - view.y) * k / view.k; view.k = k; draw();
+}, { passive: false });
+
+function fit() {
+  const vis = N.filter(visible); if (!vis.length) return;
+  const xs = vis.map(n => n.x), ys = vis.map(n => n.y), r = svg.getBoundingClientRect(), pad = 60;
+  const w = Math.max(...xs) - Math.min(...xs) + pad * 2, h = Math.max(...ys) - Math.min(...ys) + pad * 2;
+  view.k = Math.min(2, Math.min(r.width / w, r.height / h));
+  view.x = r.width / 2 - (Math.min(...xs) + Math.max(...xs)) / 2 * view.k;
+  view.y = r.height / 2 - (Math.min(...ys) + Math.max(...ys)) / 2 * view.k; draw();
+}
+document.getElementById("fit").addEventListener("click", fit);
+document.getElementById("theme").addEventListener("click", () => {
+  const root = document.documentElement, dark = getComputedStyle(root).getPropertyValue("--bg").trim() === "#161614";
+  root.setAttribute("data-theme", dark ? "light" : "dark"); paintColors();
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintColors);
+document.getElementById("q").addEventListener("input", ev => { query = ev.target.value.trim(); highlight(selected); });
+
+const kindsBox = document.getElementById("kinds");
+for (const [k, [label, color]] of Object.entries(KINDS)) {
+  const l = document.createElement("label"), cb = document.createElement("input"), dot = document.createElement("span");
+  const c = document.createElement("span"); cb.type = "checkbox"; cb.checked = true; dot.className = "dot";
+  dot.style.background = `var(${color})`; c.className = "count"; c.textContent = N.filter(n => n.kind === k).length;
+  cb.addEventListener("change", () => { cb.checked ? shown.add(k) : shown.delete(k); reheat(.6); draw(); });
+  l.append(cb, dot, document.createTextNode(label), c); kindsBox.appendChild(l);
+}
+paintColors();
+for (let i = 0; i < 500; i++) tick(1 - i / 520);
+alpha = .05; draw(); fit(); run();
+</script>
+</body>
+</html>
